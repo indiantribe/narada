@@ -78,6 +78,10 @@ screen, and re-test Android.
 - **The content security policy only applies to built apps**, not `tauri dev`,
   and it doesn't cover WebRTC. It needs `ipc:` and `http://ipc.localhost`
   allowed so the page can reach Rust.
+- **The web engine saves files even if the app doesn't.** WebKit kept small
+  databases showing that the app was used and when. `"incognito": true` on the
+  window in `tauri.conf.json` stops this: a test run on macOS left 13 files
+  without it and none with it.
 - **Plugin commands need permission in `capabilities/default.json`**; the app's
   own commands don't. Without a bundler, call them as
   `invoke("plugin:<name>|<command>")`.

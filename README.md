@@ -71,6 +71,8 @@ Other limits Narada keeps to:
 - **Camera, microphone and location:** it can ask macOS for the permission, but
   never records anything or requests your position.
 - **Storage:** it doesn't save your results. They are gone when you close it.
+  Its window runs in private mode, so on macOS the web engine leaves no files
+  behind either. macOS does remember any permission you grant.
 
 macOS itself has its own network activity, which Narada doesn't control.
 
