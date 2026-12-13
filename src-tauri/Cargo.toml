@@ -1,0 +1,42 @@
+[package]
+name = "narada"
+version = "0.9.0"
+description = "Narada — see what your apps can quietly access"
+license = "MIT"
+authors = ["you"]
+edition = "2021"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "narada_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+iana-time-zone = "0.1"
+whoami = "2"
+local-ip-address = "0.6"
+sysinfo = "0.39"
+tauri-plugin-clipboard-manager = "2"
+tauri-plugin-macos-permissions = "2"
+
+# macOS-only. corelocation-rs pulls in an Apple CoreFoundation bridge
+# (apple-cf -> doom-fish-utils) that assumes `c_char` is signed, which is
+# false on Android — so it must not be in the build for any other target.
+[target.'cfg(target_os = "macos")'.dependencies]
+corelocation-rs = "0.3"
+
+# Desktop-only: starship-battery has no Android/iOS implementation
+# (compile_error! on those targets). Windows and Linux are fine.
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+starship-battery = "0.11"
+

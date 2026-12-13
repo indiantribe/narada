@@ -1,0 +1,13 @@
+{
+  "name": "narada",
+  "private": true,
+  "license": "MIT",
+  "version": "0.9.0",
+  "type": "module",
+  "scripts": {
+    "tauri": "node scripts/tauri.mjs"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

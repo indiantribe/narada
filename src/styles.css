@@ -1,0 +1,542 @@
+/* ============================================================================
+   NARADA — visual identity
+   ----------------------------------------------------------------------------
+   Two layers of variables:
+   1. BRAND PALETTE  — the seven raw colours the identity is built from.
+   2. SEMANTIC TOKENS — names for *roles* ("card background", "label text").
+      Every rule below uses a semantic token, never a raw --color-*.
+      To re-skin the whole app later you only edit these two blocks.
+   ========================================================================== */
+:root {
+  /* ---- 1. Brand palette ------------------------------------------------- */
+  --color-sand: #e8d5b7;
+  --color-navy: #1f2a44;
+  --color-terracotta: #a86b3c;
+  --color-cream: #f7f1e8;
+  --color-brass: #c9a66b;
+  --color-charcoal: #2c3548;
+  --color-offwhite: #f9f5ed;
+
+  /* The palette has no green, and the "safe" badge needs one — this is the
+     single colour added on top of the seven. */
+  --color-sage: #6f7f5a;
+
+  /* ---- 2. Semantic tokens -------------------------------------------------
+     `color-mix(in srgb, A 60%, B)` = "60% of colour A blended with colour B".
+     Mixing with `transparent` just lowers a colour's opacity. We use it to
+     make muted/darker shades WITHOUT hardcoding new hex values. */
+  --page-bg: var(--color-offwhite);
+  --heading-color: var(--color-charcoal);
+  --note-color: color-mix(in srgb, var(--color-navy) 55%, transparent);
+
+  --card-bg: var(--color-cream);
+  --card-border: var(--color-brass);
+  --card-radius: 12px;
+
+  --label-color: color-mix(in srgb, var(--color-navy) 58%, transparent);
+  --value-color: var(--color-navy);
+
+  --btn-bg: var(--color-terracotta);
+  --btn-bg-hover: color-mix(in srgb, var(--color-terracotta) 88%, black);
+  --btn-text: var(--color-cream);
+
+  /* "exposed" = this data IS reachable. Warm sand + deep terracotta ink. */
+  --badge-exposed-bg: var(--color-sand);
+  --badge-exposed-text: color-mix(in srgb, var(--color-terracotta) 62%, var(--color-navy));
+  /* "safe" = the platform blocked it. Muted sage. */
+  --badge-safe-bg: color-mix(in srgb, var(--color-sage) 22%, var(--color-cream));
+  --badge-safe-text: color-mix(in srgb, var(--color-sage) 60%, var(--color-navy));
+  /* "not granted" = a permission the user can still choose to give. Brass. */
+  --badge-pending-bg: color-mix(in srgb, var(--color-brass) 30%, var(--color-cream));
+  --badge-pending-text: color-mix(in srgb, var(--color-brass) 45%, var(--color-navy));
+
+  /* "none" / "unknown" / "checking" = no finding either way. Quiet navy tint. */
+  --badge-neutral-bg: color-mix(in srgb, var(--color-navy) 8%, transparent);
+  --badge-neutral-text: color-mix(in srgb, var(--color-navy) 72%, transparent);
+
+  --switch-track-off: color-mix(in srgb, var(--color-navy) 22%, transparent);
+  --switch-track-on: var(--color-terracotta);
+  --switch-knob: var(--color-offwhite);
+
+  --focus-ring: var(--color-terracotta);
+
+  /* Islands: a soft, navy-tinted shadow so cards lift off the paper ground. */
+  --shadow: 0 1px 2px color-mix(in srgb, var(--color-navy) 8%, transparent),
+    0 10px 24px -12px color-mix(in srgb, var(--color-navy) 22%, transparent);
+
+  /* ---- Type: system stacks only, no web-font download (privacy app) ---- */
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono",
+    monospace;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+    Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--value-color);
+  background-color: var(--page-bg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--page-bg);
+}
+
+/* A visible keyboard-focus ring in the brand accent, everywhere. */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* ============================================================================
+   HEADER
+   ========================================================================== */
+.app-header {
+  padding: 34px 20px 12px;
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-terracotta);
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--heading-color);
+}
+
+.subtitle {
+  margin: 6px 0 14px;
+  font-size: 14px;
+  color: var(--note-color);
+}
+
+/* ============================================================================
+   LEGEND — a bordered island at the top of the content that explains the
+   badges. Same card shell as everything else; colours co-ordinate with the
+   badges used throughout.
+   ========================================================================== */
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 15px 17px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  box-shadow: var(--shadow);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--note-color);
+}
+
+.legend-item {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+}
+
+.legend-item .badge {
+  flex: none;
+  align-self: flex-start;
+}
+
+/* ============================================================================
+   LAYOUT
+   Each category used to be a white card holding rows. Now every *signal* is
+   its own card, so the category is just an invisible group: a heading plus a
+   vertical stack of cards. (A card inside a card looks muddy.)
+   ========================================================================== */
+.container {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 12px 20px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+}
+
+.category {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+/* Section heading: a mono eyebrow with a brass rule under it — the
+   structural device borrowed from the planning docs. */
+.category h2 {
+  margin: 0 0 3px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--card-border);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--heading-color);
+}
+
+/* Explanatory notes read as an aside: a brass rail, slightly inset. */
+.category-note {
+  margin: 2px 0 5px;
+  padding-left: 12px;
+  border-left: 2px solid var(--card-border);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--note-color);
+}
+
+/* ============================================================================
+   SIGNAL CARD — the core repeated unit
+   Layout: [ label / value stacked ]  ...............  [ badge ]
+   ========================================================================== */
+.signal-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 15px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  box-shadow: var(--shadow);
+}
+
+.signal-card__body {
+  flex: 1;
+  min-width: 0; /* without this, a long value refuses to wrap and overflows */
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.signal-card__label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--label-color);
+}
+
+.signal-card__value {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--value-color);
+  word-break: break-word;
+  font-variant-numeric: tabular-nums; /* digits line up in a column */
+}
+
+/* ============================================================================
+   BADGE — the small state pill on the right of each card
+   ========================================================================== */
+.badge {
+  flex: none;
+  align-self: flex-start;
+  margin-top: 1px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.badge--exposed {
+  background: var(--badge-exposed-bg);
+  color: var(--badge-exposed-text);
+}
+
+.badge--safe {
+  background: var(--badge-safe-bg);
+  color: var(--badge-safe-text);
+}
+
+.badge--none,
+.badge--unknown,
+.badge--checking {
+  background: var(--badge-neutral-bg);
+  color: var(--badge-neutral-text);
+}
+
+.badge--pending {
+  background: var(--badge-pending-bg);
+  color: var(--badge-pending-text);
+}
+
+/* ============================================================================
+   PRIMARY ACTION BUTTON  (Re-scan / refresh)
+   Pill-shaped, terracotta fill, cream text — per the identity.
+   ========================================================================== */
+.btn {
+  appearance: none;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 22px;
+  border-radius: 999px;
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  transition: background-color 0.15s ease;
+}
+
+.btn:hover {
+  background: var(--btn-bg-hover);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+/* ============================================================================
+   PERMISSIONS PANEL
+   Reuses the card shell (cream bg, brass border, 12px) but its right side is
+   a status line, and its left side carries a switch, not plain text.
+   ========================================================================== */
+.perm-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 15px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  box-shadow: var(--shadow);
+}
+
+.perm-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.perm-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--value-color);
+}
+
+.perm-status {
+  font-size: 12px;
+  color: var(--label-color);
+  text-align: right;
+  word-break: break-word;
+}
+
+/* A plain checkbox restyled as a switch: the real <input> is invisible but
+   still covers the whole control and takes clicks; the <span class="slider">
+   next to it is what you see. `input:checked + .slider` is how CSS reacts to
+   the checkbox with no JavaScript. */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 38px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.switch input {
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+
+.slider {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: var(--switch-track-off);
+  border-radius: 999px;
+  transition: background-color 0.15s ease;
+}
+
+.slider::before {
+  content: "";
+  position: absolute;
+  height: 18px;
+  width: 18px;
+  left: 2px;
+  top: 2px;
+  background-color: var(--switch-knob);
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(31, 42, 68, 0.35);
+  transition: transform 0.15s ease;
+}
+
+.switch input:checked + .slider {
+  background-color: var(--switch-track-on);
+}
+
+.switch input:checked + .slider::before {
+  transform: translateX(16px);
+}
+
+.switch input:disabled {
+  cursor: default;
+}
+
+.switch input:disabled + .slider {
+  opacity: 0.5;
+}
+
+/* The "Good to know" note is its own card, tinted sand to set it apart. */
+.good-to-know {
+  padding: 14px 16px;
+  background: color-mix(in srgb, var(--color-sand) 45%, var(--color-cream));
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  box-shadow: var(--shadow);
+}
+
+.good-to-know h3 {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--heading-color);
+}
+
+.good-to-know ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--note-color);
+}
+
+.good-to-know li + li {
+  margin-top: 6px;
+}
+
+/* The runtime-generated sub-lists (keyboards, AI
+   models) hold their own cards — give them vertical spacing on any width. */
+#ime-list,
+#ai-models-list,
+#ai-clients-list,
+#remote-access-list,
+#cloud-sync-list,
+#sysext-list,
+#mm-agents-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ============================================================================
+   WIDE SCREENS — two columns (tablets, desktop)
+   Below 900px everything is a single column. At/above it, each category's
+   cards flow into two columns; the heading, notes, and the generated
+   sub-lists still span the full width (and the sub-lists become 2-col too).
+   ========================================================================== */
+@media (min-width: 900px) {
+  .container {
+    max-width: 1000px;
+  }
+
+  .category {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 14px;
+    align-items: start; /* cards in a row don't stretch to match the tallest */
+  }
+
+  .category > h2,
+  .category > .category-note,
+  .category > .good-to-know,
+  .category > #ime-list,
+  .category > #ai-models-list,
+  .category > #ai-clients-list,
+  .category > #remote-access-list,
+  .category > #cloud-sync-list,
+  .category > #sysext-list,
+  .category > #mm-agents-list {
+    grid-column: 1 / -1; /* span both columns */
+  }
+
+  #ime-list,
+  #ai-models-list,
+  #ai-clients-list,
+  #remote-access-list,
+  #cloud-sync-list,
+  #sysext-list,
+  #mm-agents-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 14px;
+    align-items: start;
+  }
+}
+
+/* [hidden] must beat .category display:flex/grid so data-platforms hiding works */
+[hidden] { display: none !important; }
+
+/* ---- (i) info controls: on permission toggles and inspector cards ---- */
+.perm-row { flex-wrap: wrap; } /* lets .perm-info wrap onto its own line */
+
+/* Just the icon — no circle/border. It carries an inline SVG (INFO_SVG in
+   main.js) that inherits `color`, so it stays crisp at any size. */
+.info-btn {
+  appearance: none;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border: none;
+  background: transparent;
+  color: var(--label-color);
+  line-height: 0;
+  cursor: pointer;
+}
+.info-btn:hover,
+.info-btn[aria-expanded="true"] {
+  color: var(--btn-bg);
+}
+
+.perm-info,
+.card-info {
+  width: 100%;
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--note-color);
+}
+
+/* signal cards can now wrap a full-width .card-info panel onto a second line */
+.signal-card { flex-wrap: wrap; }
+
+/* ---- App Access Inspector picker ---- */
+.app-picker {
+  appearance: none;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--card-bg);
+  color: var(--value-color);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+.app-picker:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+#app-report { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }

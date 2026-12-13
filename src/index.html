@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="styles.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Narada</title>
+    <script type="module" src="/main.js" defer></script>
+  </head>
+
+  <body>
+    <header class="app-header">
+      <p class="eyebrow">On-device privacy inspector</p>
+      <h1>Narada</h1>
+      <p class="subtitle">What your apps can quietly access</p>
+      <button type="button" class="btn" id="rescan-btn">Re-scan</button>
+    </header>
+
+    <main class="container">
+      <div class="legend">
+        <span class="legend-item">
+          <span class="badge badge--exposed">exposed</span>
+          reachable now — an app or the platform can get at this
+        </span>
+        <span class="legend-item">
+          <span class="badge badge--safe">safe</span>
+          not reachable — blocked or protected
+        </span>
+        <span class="legend-item">
+          <span class="badge badge--none">none</span>
+          nothing of this kind found ("unknown" means Narada couldn't tell)
+        </span>
+        <span class="legend-item" data-platforms="macos">
+          <span class="badge badge--pending">not granted</span>
+          Narada doesn't hold this yet — flip the toggle to request it (opens System Settings for some)
+        </span>
+      </div>
+
+      <section class="category permissions" data-platforms="macos">
+        <h2>Permissions</h2>
+        <p class="category-note">
+          Every card on this page already works with none of these granted —
+          that's the point. Turn one on only to watch what a single
+          permission unlocks (Location, for one, un-hides the Wi-Fi network
+          names further down). Knowing what each app you install can quietly
+          reach is where safeguarding your digital footprint starts.
+        </p>
+
+        <div class="perm-row">
+          <div class="perm-main">
+            <label class="switch">
+              <input type="checkbox" id="perm-location" />
+              <span class="slider"></span>
+            </label>
+            <span class="perm-label">Location</span>
+          </div>
+          <span class="perm-status" id="perm-status-location">loading…</span>
+        </div>
+        <div class="perm-row">
+          <div class="perm-main">
+            <label class="switch">
+              <input type="checkbox" id="perm-camera" />
+              <span class="slider"></span>
+            </label>
+            <span class="perm-label">Camera</span>
+          </div>
+          <span class="perm-status" id="perm-status-camera">loading…</span>
+        </div>
+        <div class="perm-row">
+          <div class="perm-main">
+            <label class="switch">
+              <input type="checkbox" id="perm-microphone" />
+              <span class="slider"></span>
+            </label>
+            <span class="perm-label">Microphone</span>
+          </div>
+          <span class="perm-status" id="perm-status-microphone">loading…</span>
+        </div>
+        <div class="perm-row">
+          <div class="perm-main">
+            <label class="switch">
+              <input type="checkbox" id="perm-accessibility" />
+              <span class="slider"></span>
+            </label>
+            <span class="perm-label">Accessibility</span>
+          </div>
+          <span class="perm-status" id="perm-status-accessibility">loading…</span>
+        </div>
+        <div class="perm-row">
+          <div class="perm-main">
+            <label class="switch">
+              <input type="checkbox" id="perm-screen-recording" />
+              <span class="slider"></span>
+            </label>
+            <span class="perm-label">Screen Recording</span>
+          </div>
+          <span class="perm-status" id="perm-status-screen-recording">loading…</span>
+        </div>
+        <div class="perm-row">
+          <div class="perm-main">
+            <label class="switch">
+              <input type="checkbox" id="perm-full-disk-access" />
+              <span class="slider"></span>
+            </label>
+            <span class="perm-label">Full Disk Access</span>
+          </div>
+          <span class="perm-status" id="perm-status-full-disk-access">loading…</span>
+        </div>
+        <div class="perm-row">
+          <div class="perm-main">
+            <label class="switch">
+              <input type="checkbox" id="perm-input-monitoring" />
+              <span class="slider"></span>
+            </label>
+            <span class="perm-label">Input Monitoring</span>
+          </div>
+          <span class="perm-status" id="perm-status-input-monitoring">loading…</span>
+        </div>
+
+        <div class="good-to-know" id="good-to-know" hidden>
+          <h3>Good to know</h3>
+          <ul>
+            <li>
+              macOS remembers a grant. Flipping a toggle here back off only
+              tells Narada to stop <em>using</em> that permission for this
+              session — it doesn't revoke anything. To actually revoke, open
+              System Settings › Privacy &amp; Security.
+            </li>
+            <li>
+              Granting takes one click; remembering months later which apps
+              you gave what — and revisiting it — is the hard part. That
+              backlog of forgotten grants is the footprint worth auditing.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="category">
+        <h2>Time &amp; Locale</h2>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">System timezone</div>
+            <div class="signal-card__value" id="timezone-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">Browser language / locale</div>
+            <div class="signal-card__value" id="locale-value"></div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+      </section>
+
+      <section class="category">
+        <h2>Identity &amp; System</h2>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">Username / device / OS</div>
+            <div class="signal-card__value" id="system-info-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">OS version</div>
+            <div class="signal-card__value" id="os-version-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">CPU architecture</div>
+            <div class="signal-card__value" id="cpu-arch-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">CPU core count</div>
+            <div class="signal-card__value" id="cpu-cores-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+      </section>
+
+      <section class="category">
+        <h2>Hardware Resources</h2>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">Memory</div>
+            <div class="signal-card__value" id="memory-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">Disk space</div>
+            <div class="signal-card__value" id="disk-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">System uptime</div>
+            <div class="signal-card__value" id="uptime-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+        <div class="signal-card" data-platforms="macos windows linux">
+          <div class="signal-card__body">
+            <div class="signal-card__label">Battery status</div>
+            <div class="signal-card__value" id="battery-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+      </section>
+
+      <section class="category">
+        <h2>Network</h2>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">Local network IP (via Rust)</div>
+            <div class="signal-card__value" id="local-ip-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">Local IP via WebRTC leak (browser JS)</div>
+            <div class="signal-card__value" id="webrtc-ip-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+      </section>
+
+      <section class="category" data-platforms="macos">
+        <h2>VPN &amp; Proxy</h2>
+        <p class="category-note">
+          A VPN hides your IP and traffic from websites and your ISP. It
+          does not stop the rest of this page: with the tunnel up, Narada
+          still reads your device name, local IP and installed fonts. None
+          of that travels through the VPN.
+        </p>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">VPN</div>
+            <div class="signal-card__value" id="vpn-status-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">Tunnel interfaces</div>
+            <div class="signal-card__value" id="vpn-ifaces-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">System proxy</div>
+            <div class="signal-card__value" id="proxy-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">DNS servers in use</div>
+            <div class="signal-card__value" id="dns-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+      </section>
+
+      <section class="category" data-platforms="macos">
+        <h2>Nearby Wireless</h2>
+        <p class="category-note">
+          Read with no permission prompt, by running macOS's built-in
+          system_profiler tool. Without Location permission macOS still
+          reports how many Wi-Fi networks are around you, plus their
+          channels and security — it only hides their names.
+        </p>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">Current Wi-Fi network</div>
+            <div class="signal-card__value" id="wifi-current-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">Wi-Fi networks visible nearby</div>
+            <div class="signal-card__value" id="wifi-nearby-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">Wi-Fi card MAC address</div>
+            <div class="signal-card__value" id="wifi-mac-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">Bluetooth radio</div>
+            <div class="signal-card__value" id="bluetooth-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">Known / paired Bluetooth devices</div>
+            <div class="signal-card__value" id="bluetooth-devices-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+      </section>
+
+      <section class="category">
+        <h2>Browser Fingerprinting</h2>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">Screen resolution</div>
+            <div class="signal-card__value" id="screen-value"></div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">User agent</div>
+            <div class="signal-card__value" id="user-agent-value"></div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">Display preferences</div>
+            <div class="signal-card__value" id="media-prefs-value"></div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">Canvas / WebGL fingerprint</div>
+            <div class="signal-card__value" id="fingerprint-value">computing…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">Battery Status API</div>
+            <div class="signal-card__value" id="battery-api-value">checking…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+      </section>
+
+      <section class="category">
+        <h2>Running Processes</h2>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label" id="process-label">Any app can list every other running process</div>
+            <div class="signal-card__value" id="process-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+      </section>
+
+      <section class="category">
+        <h2>Local AI Models</h2>
+        <p class="category-note">
+          Local LLM runtimes (Ollama, LM Studio, …) run an HTTP server on a
+          fixed port with no authentication — any app running as you can
+          list the models you've downloaded and prompt them. Some also
+          listen on every network interface. Narada only reads the model
+          list; it never sends a prompt.
+        </p>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">Local model servers reachable</div>
+            <div class="signal-card__value" id="ai-servers-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">Running AI runtime processes</div>
+            <div class="signal-card__value" id="ai-procs-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+        <div class="signal-card" data-platforms="macos">
+          <div class="signal-card__body">
+            <div class="signal-card__label">OS on-device model</div>
+            <div class="signal-card__value" id="ai-os-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+        <div id="ai-models-list"></div>
+
+        <p class="category-note" data-platforms="macos">
+          Separately — these apps run no model on your machine. They send
+          your prompts, and often your open files or selection, to a
+          vendor's servers. (Claude Code and Claude Desktop are here, not
+          above, for exactly this reason.)
+        </p>
+        <div class="signal-card" data-platforms="macos">
+          <div class="signal-card__body">
+            <div class="signal-card__label">Cloud AI clients installed</div>
+            <div class="signal-card__value" id="ai-clients-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+        <div id="ai-clients-list" data-platforms="macos"></div>
+      </section>
+
+      <section class="category" data-platforms="macos">
+        <h2>Remote Access</h2>
+        <p class="category-note">
+          Remote-desktop and VM clients can — when the far end's policy
+          allows — bridge your clipboard, local folders, microphone,
+          camera, printers and USB devices into the remote session. Narada
+          can't read that policy; it can show which are installed and
+          running.
+        </p>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">Remote-access / VM clients</div>
+            <div class="signal-card__value" id="remote-access-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+        <div id="remote-access-list"></div>
+      </section>
+
+      <section class="category" data-platforms="macos">
+        <h2>Cloud Sync &amp; Telemetry</h2>
+        <p class="category-note">
+          Files in a sync folder leave your Mac for the provider's servers.
+          What each provider does with them is their policy, not something
+          Narada can measure — but it can show which are active, where they
+          sync, and whether your Mac sends analytics to Apple.
+        </p>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">Cloud sync clients</div>
+            <div class="signal-card__value" id="cloud-sync-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+        <div id="cloud-sync-list"></div>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">Mac Analytics → Apple</div>
+            <div class="signal-card__value" id="apple-analytics-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">Share with app developers</div>
+            <div class="signal-card__value" id="apple-dev-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+      </section>
+
+      <section class="category" data-platforms="macos">
+        <h2>Managed &amp; Monitored</h2>
+        <p class="category-note">
+          On a company-owned Mac, IT can push settings, watch process and
+          network activity through a kernel-level security agent, and route
+          your traffic through a proxy that decrypts HTTPS. Narada reports
+          which of these are present — not what they capture, and it won't
+          help disable them.
+        </p>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">MDM enrolment</div>
+            <div class="signal-card__value" id="mdm-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">Settings pushed by IT</div>
+            <div class="signal-card__value" id="managed-prefs-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">System extensions (kernel-level access)</div>
+            <div class="signal-card__value" id="sysext-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+        <div id="sysext-list"></div>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">Security / monitoring agents</div>
+            <div class="signal-card__value" id="mm-agents-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+        <div id="mm-agents-list"></div>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">HTTPS inspection (corporate root CA)</div>
+            <div class="signal-card__value" id="ssl-inspect-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+      </section>
+
+      <section class="category" data-platforms="macos">
+        <h2>App Access Inspector</h2>
+        <p class="category-note">
+          Pick an installed app to see what data it can reach.
+          <strong>Declared</strong> is what the app is built to ask for (from
+          its bundle — always readable). <strong>Granted</strong> is what
+          macOS has actually allowed it — visible only if you've granted
+          Narada Full Disk Access above.
+        </p>
+        <select id="app-picker" class="app-picker">
+          <option value="">Loading apps…</option>
+        </select>
+        <div id="app-report"></div>
+      </section>
+
+      <section class="category">
+        <h2>Clipboard</h2>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">Current clipboard contents (any app can read this)</div>
+            <div class="signal-card__value" id="clipboard-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+      </section>
+
+      <section class="category" data-platforms="macos">
+        <h2>Installed Fonts</h2>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">Every font file on this Mac, readable by any app (a fingerprinting signal)</div>
+            <div class="signal-card__value" id="fonts-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+      </section>
+
+      <section class="category" data-platforms="macos">
+        <h2>Browser Cookies</h2>
+        <p class="category-note">
+          A browser keeps its cookies in a file on your Mac, and an app that
+          can open it can list every site you hold a session with. Recent
+          macOS versions may block that unless you grant Full Disk Access;
+          if so, the card says "blocked", not "none". Safari isn't checked.
+          Narada reads only metadata: site, cookie name, expiry. It never
+          reads a cookie's value, which is what credential-stealing malware
+          is after.
+        </p>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">Cookie stores found</div>
+            <div class="signal-card__value" id="cookie-stores-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">Total cookies (metadata readable)</div>
+            <div class="signal-card__value" id="cookie-total-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">Sample — site · name · expiry</div>
+            <div class="signal-card__value" id="cookie-sample-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+      </section>
+
+      <section class="category" data-platforms="android ios">
+        <h2>Keyboard / IME</h2>
+        <p class="category-note">
+          On Android, any app can list your installed keyboards and read
+          the permissions each one asked for — including whether it can
+          reach the network. Narada reads only that: the list and the
+          declared permissions, never a keystroke.
+        </p>
+        <div class="signal-card">
+          <div class="signal-card__body">
+            <div class="signal-card__label">Installed keyboards</div>
+            <div class="signal-card__value" id="ime-summary-value">loading…</div>
+          </div>
+          <span class="badge badge--checking">checking</span>
+        </div>
+        <div id="ime-list"></div>
+      </section>
+    </main>
+  </body>
+</html>
