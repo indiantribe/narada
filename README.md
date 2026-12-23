@@ -16,10 +16,13 @@ Version 1.0.0. **macOS comes first.**
 |---|---|
 | macOS | Main target. All the signals below except Keyboard / IME. |
 | Android | Early. Runs on an emulator with a smaller set of signals. |
-| Windows, Linux | Not supported yet. A build workflow exists but has never been run, and several signals are still macOS-only. |
+| Windows, Linux | Not supported yet. Built only if people ask on theindiantribe.com, and several signals are still macOS-only. |
 | iOS | Not started. |
 
-There is no signed download yet, so for now you build it yourself.
+**Download.** The signed and notarised Mac app is on the
+[latest release](https://github.com/indiantribe/narada/releases/latest). It
+runs on Apple Silicon and Intel Macs. You can also build it yourself, as
+described below.
 
 ## What it shows
 
