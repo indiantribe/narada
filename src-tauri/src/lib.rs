@@ -244,12 +244,33 @@ fn get_location_permission_status() -> LocationPermissionInfo {
 // the raw binary may not qualify, in which case the status simply stays
 // `NotDetermined` and the app's behaviour is unchanged — the same "revert"
 // path as the user declining.
+// CoreLocation shows its dialog a moment *after* the request is made, and only
+// while the manager that made the request is still alive. The first version
+// created the manager inside the command and dropped it as the command ended,
+// so the dialog never appeared in the built app. Now the manager is created on
+// the main thread and kept for the life of the app. It is not `Send`, so it
+// lives in a thread-local that is only ever touched on the main thread.
+#[cfg(target_os = "macos")]
+thread_local! {
+    static LOCATION_MANAGER: std::cell::RefCell<Option<corelocation::LocationManager>> =
+        const { std::cell::RefCell::new(None) };
+}
+
 #[cfg(target_os = "macos")]
 #[tauri::command]
-async fn request_location_permission() -> Result<(), String> {
-    let manager = corelocation::LocationManager::new().map_err(|e| e.to_string())?;
-    manager.request_when_in_use_authorization();
-    Ok(())
+async fn request_location_permission(app: tauri::AppHandle) -> Result<(), String> {
+    app.run_on_main_thread(|| {
+        LOCATION_MANAGER.with(|slot| {
+            let mut slot = slot.borrow_mut();
+            if slot.is_none() {
+                *slot = corelocation::LocationManager::new().ok();
+            }
+            if let Some(manager) = slot.as_ref() {
+                manager.request_when_in_use_authorization();
+            }
+        });
+    })
+    .map_err(|e| e.to_string())
 }
 
 // ---- Nearby Wi-Fi & Bluetooth -------------------------------------------

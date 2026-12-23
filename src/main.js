@@ -484,6 +484,15 @@ async function onPermissionToggle(perm, checkbox, statusEl) {
       } catch {
         // request_* rejecting (e.g. Result::Err) just means "not granted".
       }
+      if (perm.key === "location") {
+        // macOS answers the Location dialog after the request returns, so wait
+        // (up to a minute) for the user's choice before checking again.
+        for (let i = 0; i < 120; i++) {
+          const info = await invoke("get_location_permission_status").catch(() => null);
+          if (info && info.status !== "NotDetermined") break;
+          await sleep(500);
+        }
+      }
       if (perm.kind === "settings") {
         // The grant happens in another app; give it a beat, then re-check.
         // The "focus" listener is the real catch-up when the user returns.

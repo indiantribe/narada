@@ -51,6 +51,9 @@ It contains no code that sends your results anywhere.** Its interface loads no
 fonts, scripts or images from the internet, and the built app has a content
 security policy that blocks the page from loading any.
 
+Read the full [privacy policy](PRIVACY.md) for what Narada reads, what it
+never does and how that was checked.
+
 Two features do use networking, and you should know about them:
 
 - **Local AI Models** asks five fixed ports on your own computer whether a
