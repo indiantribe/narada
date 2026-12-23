@@ -10,7 +10,7 @@ It is an awareness tool. It doesn't block, clean or change anything.
 
 ## Status
 
-Version 0.9.0, a pre-release on the way to v1. **macOS comes first.**
+Version 1.0.0. **macOS comes first.**
 
 | Platform | State |
 |---|---|

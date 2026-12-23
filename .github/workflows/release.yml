@@ -1,16 +1,15 @@
 name: release
 
-# Builds the desktop apps for macOS (universal), Linux and Windows and
-# attaches them to a draft GitHub Release. Android and iOS are built
-# locally for now (they need signing secrets set up).
+# Manual only. Narada's signed and notarised Mac release is built on the
+# maintainer's own Mac with the Developer ID certificate, then attached to a
+# GitHub Release by hand. This workflow builds an UNSIGNED universal macOS app
+# for testing and is not the release build. Windows, Linux and Android are built
+# only if people ask for them on theindiantribe.com.
 #
-# Trigger by pushing a tag like `v0.1.0`, or run manually from the Actions
-# tab (workflow_dispatch) — a manual run publishes under the tag `nightly`.
+# Run it from the Actions tab (workflow_dispatch). It publishes a draft under
+# the tag `nightly`. It does not run when a version tag is pushed.
 
 on:
-  push:
-    tags:
-      - "v*"
   workflow_dispatch:
 
 permissions:
@@ -18,43 +17,15 @@ permissions:
 
 jobs:
   build:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: macos-latest
-            rust-targets: "aarch64-apple-darwin,x86_64-apple-darwin"
-            tauri-args: "--target universal-apple-darwin"
-          - os: ubuntu-22.04
-            rust-targets: ""
-            tauri-args: ""
-          - os: windows-latest
-            rust-targets: ""
-            tauri-args: ""
-
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-latest
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Linux system dependencies
-        if: matrix.os == 'ubuntu-22.04'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            libwebkit2gtk-4.1-dev \
-            libgtk-3-dev \
-            librsvg2-dev \
-            libappindicator3-dev \
-            libxdo-dev \
-            libssl-dev \
-            patchelf \
-            file
-
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.rust-targets }}
+          targets: "aarch64-apple-darwin,x86_64-apple-darwin"
 
       - name: Cache Rust
         uses: swatinem/rust-cache@v2
@@ -69,13 +40,13 @@ jobs:
 
       - run: npm ci
 
-      - name: Build and release
+      - name: Build unsigned test app
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: ${{ github.ref_type == 'tag' && github.ref_name || 'nightly' }}
-          releaseName: "Narada ${{ github.ref_type == 'tag' && github.ref_name || 'nightly' }}"
+          tagName: nightly
+          releaseName: "Narada nightly (unsigned test build)"
           releaseDraft: true
-          prerelease: false
-          args: ${{ matrix.tauri-args }}
+          prerelease: true
+          args: --target universal-apple-darwin
